@@ -432,6 +432,7 @@ function orderCard(order, admin = false) {
     </div>
     ${timeline}
     ${admin ? `<div class="row" style="margin-top:.7rem">
+        <button type="button" class="btn btn-primary" data-print-order="${esc(order.id)}">🖨️ طباعة الطلب</button>
         <label class="field"><span>حالة الطلب</span>
           <select class="status-select" data-order-status="${esc(order.id)}">
             ${Object.entries(STATUS).map(([v, label]) =>
@@ -443,6 +444,30 @@ function orderCard(order, admin = false) {
         ? `<button type="button" class="btn btn-danger-ghost" data-cancel-order="${esc(order.id)}" style="margin-top:.7rem">إلغاء الطلب</button>`
         : '')}
   </article>`;
+}
+
+function printOrder(order) {
+  const branch = branchById(order.branch_id);
+  const addr = order.address_snapshot ? addressText(order.address_snapshot) : '';
+  const items = (order.order_items || []).map((li) => {
+    const addons = Array.isArray(li.addons) ? li.addons.map((a) => a.name).join('، ') : '';
+    return `<tr><td>${esc(li.item_name)}${li.variant_label ? ` (${esc(li.variant_label)})` : ''}${addons ? `<br><small>+ ${esc(addons)}</small>` : ''}${li.notes ? `<br><small>(${esc(li.notes)})</small>` : ''}</td><td class="c">${li.quantity}</td><td class="l">${money(li.line_total)}</td></tr>`;
+  }).join('');
+  const w = window.open('', '_blank', 'width=420,height=700');
+  if (!w) { toast('اسمح بالنوافذ المنبثقة عشان الطباعة تشتغل', 6200); return; }
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>طلب ${esc(String(order.id).slice(0,8))}</title>
+  <style>@page{size:80mm auto;margin:4mm}body{font-family:Arial,sans-serif;width:72mm;margin:0 auto;color:#000}h1{text-align:center;font-size:22px;margin:4px 0}.c{text-align:center}.l{text-align:left}.big{font-size:19px;font-weight:bold}.addr{font-size:18px;font-weight:bold;border:2px solid #000;padding:8px;margin:8px 0;line-height:1.7}table{width:100%;border-collapse:collapse}td{padding:5px 2px;border-bottom:1px dashed #999;vertical-align:top}.tot{font-size:20px;font-weight:bold;border-top:2px solid #000;padding-top:8px;margin-top:8px}.row{display:flex;justify-content:space-between;padding:3px 0}</style></head><body>
+  <h1>شاورما حلب</h1><div class="c">طلب #${esc(String(order.id).slice(0,8))}<br>${new Date(order.created_at).toLocaleString('ar-EG')}<br>${esc(branch?.name || '')} — ${order.fulfillment_type === 'delivery' ? 'دليفري' : 'استلام من الفرع'}</div>
+  <hr><div class="big">العميل: ${esc(order.customer_name || '')}</div>
+  <div class="big">الموبايل: ${esc(order.customer_phone || '')}</div>
+  ${addr ? `<div class="addr">العنوان:<br>${esc(addr)}</div>` : ''}
+  <table>${items}</table>
+  ${order.notes ? `<p><strong>ملاحظات:</strong> ${esc(order.notes)}</p>` : ''}
+  <div class="row"><span>سعر المنتجات</span><span>${money(order.subtotal)}</span></div>
+  ${order.fulfillment_type === 'delivery' ? `<div class="row"><span>خدمة التوصيل</span><span>${money(order.delivery_fee)}</span></div>` : ''}
+  <div class="row tot"><span>الإجمالي عند الاستلام</span><span>${money(order.total)}</span></div>
+  <script>window.onload=()=>{window.print();}<\/script></body></html>`);
+  w.document.close();
 }
 
 async function loadMyOrders() {
@@ -860,6 +885,12 @@ function bindEvents() {
   $('#refreshAdminBtn').addEventListener('click', () => loadAdmin().catch((e) => toast(e.message)));
   $('#adminStatusFilter').addEventListener('change', renderAdmin);
   $('#adminMenuSearch').addEventListener('input', renderAdminMenu);
+  $('#adminOrders').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-print-order]');
+    if (!btn) return;
+    const order = state.adminOrders.find((o) => o.id === btn.dataset.printOrder);
+    if (order) printOrder(order);
+  });
   $('#adminOrders').addEventListener('change', async (e) => {
     const sel = e.target.closest('[data-order-status]');
     if (!sel) return;
