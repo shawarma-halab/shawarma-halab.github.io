@@ -312,8 +312,14 @@ begin
     if not found then
       raise exception 'عنوان التوصيل غير صحيح';
     end if;
-    select coalesce((value #>> '{}')::numeric, 0) into v_delivery_fee
-    from public.settings where key = 'delivery_fee';
+    select coalesce((zone ->> 'fee')::numeric, 0) into v_delivery_fee
+    from public.settings s, jsonb_array_elements(s.value) zone
+    where s.key = 'delivery_zones' and zone ->> 'name' = v_address.area
+    limit 1;
+    if v_delivery_fee is null then
+      select coalesce((value #>> '{}')::numeric, 0) into v_delivery_fee
+      from public.settings where key = 'delivery_fee';
+    end if;
     v_delivery_fee := coalesce(v_delivery_fee, 0);
   else
     p_address_id := null;
@@ -556,7 +562,7 @@ insert into public.addons (id,name,price,is_available,sort_order) values ('addon
 insert into public.addons (id,name,price,is_available,sort_order) values ('addon-bbq','صوص باربكيو',20,true,5) on conflict (id) do nothing;
 insert into public.addons (id,name,price,is_available,sort_order) values ('addon-sweet-chili','صوص سويت شيلي',20,true,6) on conflict (id) do nothing;
 -- Seed: settings
-insert into public.settings (key,value) values ('delivery_fee','0'::jsonb),('whatsapp','"01281097471"'::jsonb),('currency','"EGP"'::jsonb),('ordering_open','true'::jsonb) on conflict (key) do nothing;
+insert into public.settings (key,value) values ('delivery_fee','0'::jsonb),('delivery_zones','[{"name":"الإبراهيمية","fee":15},{"name":"اللاجيتيه","fee":15},{"name":"كامب شيزار","fee":15},{"name":"الإبراهيمية أبو قير","fee":20},{"name":"كامب شيزار أبو قير","fee":20},{"name":"الشاطبي بحر","fee":20},{"name":"سبورتنج بحر","fee":20},{"name":"كليوباترا","fee":20},{"name":"سيدي بشر بحري","fee":20},{"name":"ميامي","fee":20},{"name":"بير مسعود","fee":20},{"name":"ميامي أول كوبري الأكاديمية","fee":20},{"name":"إسكندر إبراهيم","fee":20},{"name":"سيدي جابر","fee":25},{"name":"سبورتنج أبوقير","fee":25},{"name":"سموحة 1","fee":25},{"name":"الأزاريطة","fee":25},{"name":"المنشية بحر","fee":25},{"name":"محطة الرمل","fee":25},{"name":"الشاطبي","fee":25},{"name":"العصافرة بحري","fee":25},{"name":"المندرة بحري","fee":25},{"name":"محمد نجيب","fee":25},{"name":"فيكتوريا","fee":25},{"name":"لوران","fee":25},{"name":"سيدي بشر قبلي","fee":25},{"name":"سيدي بشر ترام","fee":25},{"name":"ترام السيوف","fee":25},{"name":"مدينة فيصل","fee":25},{"name":"45 قبل أبو كمال","fee":25},{"name":"45 بحري","fee":25},{"name":"كفر عبده","fee":30},{"name":"بوكلي","fee":30},{"name":"ستانلي","fee":30},{"name":"رشدي","fee":30},{"name":"سموحة 2","fee":30},{"name":"قناة السويس","fee":30},{"name":"الحضرة البحرية","fee":30},{"name":"محطة مصر المحطة","fee":30},{"name":"كوم الدكة","fee":30},{"name":"بحري بحر","fee":30},{"name":"المنشية","fee":30},{"name":"العصافرة قبلي","fee":30},{"name":"المندرة قبلي","fee":30},{"name":"جليم","fee":30},{"name":"الساعة","fee":30},{"name":"ميامي الجديدة","fee":30},{"name":"المعهد الديني / عصافرة قبلي","fee":30},{"name":"أرض الفضالي","fee":30},{"name":"45 شارع 30","fee":30},{"name":"الرأس السودا","fee":30},{"name":"سان ستيفانو","fee":30},{"name":"عبد الوهاب","fee":30},{"name":"السيوف","fee":30},{"name":"المنتزة","fee":30},{"name":"ونجت","fee":35},{"name":"سابا باشا","fee":35},{"name":"تعاونيات سموحة","fee":35},{"name":"العطارين","fee":35},{"name":"محرم بيه","fee":35},{"name":"الحضرة القديمة","fee":35},{"name":"الحضرة القبلية","fee":35},{"name":"محطة مصر","fee":35},{"name":"رأس التين","fee":35},{"name":"بحري","fee":35},{"name":"باب 10","fee":35},{"name":"جناكليس","fee":35},{"name":"المعمورة الشاطئ","fee":35},{"name":"فلمنج","fee":35},{"name":"الفلكي","fee":35},{"name":"باكوس","fee":35},{"name":"أبو سليمان","fee":35},{"name":"إسكوت","fee":35},{"name":"ملاحة قسم منتزه ثالث","fee":35},{"name":"غبريال","fee":35},{"name":"جرين بلازا","fee":40},{"name":"راغب","fee":40},{"name":"الحضرة الجديدة","fee":40},{"name":"المعمورة البلد","fee":40},{"name":"طوسون","fee":45},{"name":"أبو قير","fee":50}]'::jsonb),('whatsapp','"01281097471"'::jsonb),('currency','"EGP"'::jsonb),('ordering_open','true'::jsonb) on conflict (key) do update set value = excluded.value where public.settings.key = 'delivery_zones';
 
 -- ============================================================
 -- ترقية حساب إلى Admin (نفّذها لوحدها بعد إنشاء الحساب من الموقع):
