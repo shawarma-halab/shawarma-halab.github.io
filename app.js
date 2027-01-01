@@ -931,6 +931,17 @@ async function refreshSessionOnce() {
 }
 
 let initialized = false;
+let recoveryHandled = false;
+async function handlePasswordRecovery() {
+  if (recoveryHandled || DEMO) return;
+  recoveryHandled = true;
+  const pw = window.prompt('اكتب الباسورد الجديد لحسابك (6 حروف على الأقل):');
+  if (!pw) { toast('ما اتغيرش الباسورد. افتح رابط الإيميل تاني لو عايز تغيّره.', 6000); return; }
+  if (pw.length < 6) { toast('الباسورد قصير، لازم 6 حروف على الأقل. افتح رابط الإيميل تاني.', 6000); return; }
+  const { error } = await supabaseClient.auth.updateUser({ password: pw });
+  toast(error ? error.message : 'تمام، الباسورد اتغيّر. ادخل بيه من دلوقتي.', 6000);
+}
+
 async function init() {
   if (initialized) return;
   initialized = true;
@@ -952,12 +963,14 @@ async function init() {
   window.addEventListener('resize', setHeaderHeight);
   if (!DEMO) {
     supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+      if (_event === 'PASSWORD_RECOVERY') { await handlePasswordRecovery(); }
       const newUserId = session?.user?.id || null;
       if (newUserId !== state.user?.id) {
         try { await refreshSession(); } catch (err) { console.error(err); }
       }
     });
     try { await refreshSession(); } catch (err) { console.error(err); toast(err.message || 'حصلت مشكلة في تحميل حسابك', 5200); }
+    if (location.hash.includes('type=recovery')) await handlePasswordRecovery();
   }
 }
 
