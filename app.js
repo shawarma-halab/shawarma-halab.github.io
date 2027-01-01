@@ -224,6 +224,8 @@ function renderCart() {
   const subtotal = cartSubtotal();
   const fee = state.cart.length ? deliveryFee() : 0;
   $('#cartSubtotal').textContent = money(subtotal);
+  $('#cartDeliveryFee').textContent = money(fee);
+  $('#cartDeliveryRow').style.display = state.fulfillment === 'delivery' ? '' : 'none';
   $('#cartTotal').textContent = money(subtotal + fee);
   $('#checkoutAddressWrap').style.display = state.fulfillment === 'delivery' ? '' : 'none';
   renderCheckoutAddresses();
@@ -247,7 +249,8 @@ function orderSummaryText() {
     ...lines,
     `الفرع: ${branch ? branch.name : ''}`,
     `الاستلام: ${state.fulfillment === 'delivery' ? 'دليفري' : 'استلام من الفرع'}`,
-    `المجموع: ${money(cartSubtotal())}`,
+    `سعر المنتجات: ${money(cartSubtotal())}`,
+    ...(state.fulfillment === 'delivery' ? [`خدمة التوصيل: ${money(fee)}`] : []),
     `الإجمالي عند الاستلام: ${money(cartSubtotal() + fee)}`
   ].join('\n');
 }
@@ -423,7 +426,7 @@ function orderCard(order, admin = false) {
     <ul class="order-items">${items}</ul>
     ${order.notes ? `<div class="muted">ملاحظات: ${esc(order.notes)}</div>` : ''}
     <div class="row" style="justify-content:space-between">
-      ${admin ? `<span>المجموع ${money(order.subtotal)} + توصيل ${money(order.delivery_fee)}</span>` : '<span></span>'}
+      <span>سعر المنتجات ${money(order.subtotal)}${order.fulfillment_type === 'delivery' ? ` + خدمة التوصيل ${money(order.delivery_fee)}` : ''}</span>
       <strong>الإجمالي ${money(order.total)}</strong>
     </div>
     ${timeline}
