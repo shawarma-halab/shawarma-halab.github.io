@@ -99,7 +99,7 @@ function renderDeliveryZones() {
   if (!sel) return;
   const current = sel.value;
   sel.innerHTML = '<option value="">اختار المنطقة</option>' + deliveryZones()
-    .map((z) => `<option value="${esc(z.name)}">${esc(z.name)} — توصيل ${money(z.fee)}</option>`).join('');
+    .map((z) => `<option value="${esc(z.name)}">${esc(z.name)}</option>`).join('');
   if (current) sel.value = current;
 }
 
@@ -224,7 +224,6 @@ function renderCart() {
   const subtotal = cartSubtotal();
   const fee = state.cart.length ? deliveryFee() : 0;
   $('#cartSubtotal').textContent = money(subtotal);
-  $('#cartDeliveryFee').textContent = money(fee);
   $('#cartTotal').textContent = money(subtotal + fee);
   $('#checkoutAddressWrap').style.display = state.fulfillment === 'delivery' ? '' : 'none';
   renderCheckoutAddresses();
@@ -249,7 +248,6 @@ function orderSummaryText() {
     `الفرع: ${branch ? branch.name : ''}`,
     `الاستلام: ${state.fulfillment === 'delivery' ? 'دليفري' : 'استلام من الفرع'}`,
     `المجموع: ${money(cartSubtotal())}`,
-    `رسوم التوصيل: ${money(fee)}`,
     `الإجمالي عند الاستلام: ${money(cartSubtotal() + fee)}`
   ].join('\n');
 }
@@ -425,7 +423,7 @@ function orderCard(order, admin = false) {
     <ul class="order-items">${items}</ul>
     ${order.notes ? `<div class="muted">ملاحظات: ${esc(order.notes)}</div>` : ''}
     <div class="row" style="justify-content:space-between">
-      <span>المجموع ${money(order.subtotal)} + توصيل ${money(order.delivery_fee)}</span>
+      ${admin ? `<span>المجموع ${money(order.subtotal)} + توصيل ${money(order.delivery_fee)}</span>` : '<span></span>'}
       <strong>الإجمالي ${money(order.total)}</strong>
     </div>
     ${timeline}
