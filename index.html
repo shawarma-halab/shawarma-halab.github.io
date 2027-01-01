@@ -99,7 +99,7 @@
             <div class="grid-2 compact">
               <label class="field"><span>اسم العنوان</span><input id="addrLabel" value="البيت"></label>
               <label class="field"><span>المدينة</span><input id="addrCity" placeholder="الإسكندرية"></label>
-              <label class="field"><span>المنطقة</span><input id="addrArea" required></label>
+              <label class="field"><span>المنطقة</span><select id="addrArea" required></select></label>
               <label class="field"><span>الشارع</span><input id="addrStreet" required></label>
               <label class="field"><span>عمارة</span><input id="addrBuilding"></label>
               <label class="field"><span>دور</span><input id="addrFloor"></label>
@@ -165,10 +165,11 @@
 
       <div id="admin-tab-settings" class="admin-panel">
         <form id="settingsForm" class="card form-card narrow">
-          <label class="field"><span>رسوم التوصيل (ج.م)</span><input id="deliveryFeeInput" type="number" min="0" step="0.5" required></label>
+          <label class="field"><span>رسوم توصيل افتراضية لمنطقة غير مدرجة (ج.م)</span><input id="deliveryFeeInput" type="number" min="0" step="0.5" required></label>
+          <label class="field"><span>مناطق التوصيل (كل سطر: المنطقة = الرسوم)</span><textarea id="deliveryZonesInput" rows="12"></textarea></label>
           <label class="check"><input type="checkbox" id="orderingOpenInput"> استقبال الطلبات مفتوح</label>
           <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
-          <p class="hint">رسوم التوصيل بادئة بصفر لحد ما تعرف قيمتها وتكتبها هنا.</p>
+          <p class="hint">رسوم التوصيل بتتحسب حسب منطقة عنوان العميل.</p>
         </form>
       </div>
     </section>

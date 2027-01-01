@@ -25,6 +25,7 @@ const STATUS = {
   delivered: 'تم التوصيل/الاستلام', cancelled: 'ملغي'
 };
 const STATUS_STEPS = ['new', 'accepted', 'preparing', 'on_the_way', 'delivered'];
+const DEFAULT_DELIVERY_ZONES = [{"name":"الإبراهيمية","fee":15},{"name":"اللاجيتيه","fee":15},{"name":"كامب شيزار","fee":15},{"name":"الإبراهيمية أبو قير","fee":20},{"name":"كامب شيزار أبو قير","fee":20},{"name":"الشاطبي بحر","fee":20},{"name":"سبورتنج بحر","fee":20},{"name":"كليوباترا","fee":20},{"name":"سيدي بشر بحري","fee":20},{"name":"ميامي","fee":20},{"name":"بير مسعود","fee":20},{"name":"ميامي أول كوبري الأكاديمية","fee":20},{"name":"إسكندر إبراهيم","fee":20},{"name":"سيدي جابر","fee":25},{"name":"سبورتنج أبوقير","fee":25},{"name":"سموحة 1","fee":25},{"name":"الأزاريطة","fee":25},{"name":"المنشية بحر","fee":25},{"name":"محطة الرمل","fee":25},{"name":"الشاطبي","fee":25},{"name":"العصافرة بحري","fee":25},{"name":"المندرة بحري","fee":25},{"name":"محمد نجيب","fee":25},{"name":"فيكتوريا","fee":25},{"name":"لوران","fee":25},{"name":"سيدي بشر قبلي","fee":25},{"name":"سيدي بشر ترام","fee":25},{"name":"ترام السيوف","fee":25},{"name":"مدينة فيصل","fee":25},{"name":"45 قبل أبو كمال","fee":25},{"name":"45 بحري","fee":25},{"name":"كفر عبده","fee":30},{"name":"بوكلي","fee":30},{"name":"ستانلي","fee":30},{"name":"رشدي","fee":30},{"name":"سموحة 2","fee":30},{"name":"قناة السويس","fee":30},{"name":"الحضرة البحرية","fee":30},{"name":"محطة مصر المحطة","fee":30},{"name":"كوم الدكة","fee":30},{"name":"بحري بحر","fee":30},{"name":"المنشية","fee":30},{"name":"العصافرة قبلي","fee":30},{"name":"المندرة قبلي","fee":30},{"name":"جليم","fee":30},{"name":"الساعة","fee":30},{"name":"ميامي الجديدة","fee":30},{"name":"المعهد الديني / عصافرة قبلي","fee":30},{"name":"أرض الفضالي","fee":30},{"name":"45 شارع 30","fee":30},{"name":"الرأس السودا","fee":30},{"name":"سان ستيفانو","fee":30},{"name":"عبد الوهاب","fee":30},{"name":"السيوف","fee":30},{"name":"المنتزة","fee":30},{"name":"ونجت","fee":35},{"name":"سابا باشا","fee":35},{"name":"تعاونيات سموحة","fee":35},{"name":"العطارين","fee":35},{"name":"محرم بيه","fee":35},{"name":"الحضرة القديمة","fee":35},{"name":"الحضرة القبلية","fee":35},{"name":"محطة مصر","fee":35},{"name":"رأس التين","fee":35},{"name":"بحري","fee":35},{"name":"باب 10","fee":35},{"name":"جناكليس","fee":35},{"name":"المعمورة الشاطئ","fee":35},{"name":"فلمنج","fee":35},{"name":"الفلكي","fee":35},{"name":"باكوس","fee":35},{"name":"أبو سليمان","fee":35},{"name":"إسكوت","fee":35},{"name":"ملاحة قسم منتزه ثالث","fee":35},{"name":"غبريال","fee":35},{"name":"جرين بلازا","fee":40},{"name":"راغب","fee":40},{"name":"الحضرة الجديدة","fee":40},{"name":"المعمورة البلد","fee":40},{"name":"طوسون","fee":45},{"name":"أبو قير","fee":50}];
 
 const state = {
   store: null,
@@ -84,7 +85,23 @@ async function loadStore() {
 
 const itemById = (id) => state.store.items.find((i) => i.id === id);
 const branchById = (id) => state.store.branches.find((b) => b.id === id);
-const deliveryFee = () => state.fulfillment === 'delivery' ? Number(state.store.settings.delivery_fee || 0) : 0;
+const deliveryZones = () => Array.isArray(state.store?.settings?.delivery_zones) && state.store.settings.delivery_zones.length
+  ? state.store.settings.delivery_zones : DEFAULT_DELIVERY_ZONES;
+const selectedAddress = () => state.addresses.find((a) => a.id === $('#checkoutAddress')?.value);
+const deliveryFee = () => {
+  if (state.fulfillment !== 'delivery') return 0;
+  const area = selectedAddress()?.area;
+  const zone = deliveryZones().find((z) => z.name === area);
+  return zone ? Number(zone.fee || 0) : Number(state.store.settings.delivery_fee || 0);
+};
+function renderDeliveryZones() {
+  const sel = $('#addrArea');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">اختار المنطقة</option>' + deliveryZones()
+    .map((z) => `<option value="${esc(z.name)}">${esc(z.name)} — توصيل ${money(z.fee)}</option>`).join('');
+  if (current) sel.value = current;
+}
 
 function whatsappLink(text) {
   let num = String(state.store.settings.whatsapp || '01281097471').replace(/\D/g, '');
@@ -373,10 +390,11 @@ function renderCheckoutAddresses() {
     $('#checkoutAddressHint').textContent = '';
     return;
   }
+  const current = sel.value;
   sel.innerHTML = state.addresses.length
     ? state.addresses.map((a) => `<option value="${esc(a.id)}">${esc(addressText(a))}</option>`).join('')
     : '<option value="">مفيش عنوان محفوظ — ضيفه من «حسابي»</option>';
-  const def = state.addresses.find((a) => a.is_default);
+  const def = state.addresses.find((a) => a.id === current) || state.addresses.find((a) => a.is_default);
   if (def) sel.value = def.id;
   $('#checkoutAddressHint').textContent = state.addresses.length ? '' : 'افتح «حسابي» وضيف عنوان التوصيل الأول.';
 }
@@ -532,6 +550,7 @@ function renderAdmin() {
 
   renderAdminMenu();
   $('#deliveryFeeInput').value = Number(state.store.settings.delivery_fee || 0);
+  $('#deliveryZonesInput').value = deliveryZones().map((z) => `${z.name} = ${z.fee}`).join('\n');
   $('#orderingOpenInput').checked = state.store.settings.ordering_open !== false;
 }
 
@@ -693,6 +712,7 @@ function bindEvents() {
     state.fulfillment = r.value; renderCart();
   }));
   $('#placeOrderBtn').addEventListener('click', placeOrder);
+  $('#checkoutAddress').addEventListener('change', renderCart);
 
   $('#qtyPlus').addEventListener('click', () => { state.modalQty = Math.min(50, state.modalQty + 1); $('#qtyValue').textContent = state.modalQty; updateAddToCartLabel(); });
   $('#qtyMinus').addEventListener('click', () => { state.modalQty = Math.max(1, state.modalQty - 1); $('#qtyValue').textContent = state.modalQty; updateAddToCartLabel(); });
@@ -864,6 +884,10 @@ function bindEvents() {
     e.preventDefault();
     const rows = [
       { key: 'delivery_fee', value: Number($('#deliveryFeeInput').value || 0) },
+      { key: 'delivery_zones', value: $('#deliveryZonesInput').value.split('\n').map((line) => {
+          const [name, fee] = line.split('=').map((x) => (x || '').trim());
+          return name && Number.isFinite(Number(fee)) ? { name, fee: Number(fee) } : null;
+        }).filter(Boolean) },
       { key: 'ordering_open', value: $('#orderingOpenInput').checked }
     ];
     const { error } = await supabaseClient.from('settings').upsert(rows, { onConflict: 'key' });
@@ -889,7 +913,8 @@ async function refreshSessionOnce() {
     await loadProfile();
     await loadAddresses();
     await loadStore(); // admin بيشوف الأصناف غير المتاحة كمان
-    renderBranches(); renderChips(); renderMenu(); renderCart();
+    renderBranches();
+  renderDeliveryZones(); renderChips(); renderMenu(); renderCart();
     await loadMyOrders();
     if (isAdmin()) {
       await loadAdmin();
