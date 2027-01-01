@@ -743,6 +743,14 @@ function bindEvents() {
     $('#authModal').hidden = true;
     toast('أهلًا بيك 👋');
   });
+  $('#forgotPasswordBtn').addEventListener('click', async () => {
+    const email = $('#loginEmail').value.trim();
+    if (!email) { toast('اكتب إيميلك الأول وبعدين دوس نسيت كلمة السر', 5200); return; }
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+    toast(error ? error.message : 'اتبعت رابط تغيير الباسورد على إيميلك 📩', 6200);
+  });
   $('#registerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { data, error } = await supabaseClient.auth.signUp({
@@ -771,6 +779,15 @@ function bindEvents() {
     if (error) { toast(error.message, 5200); return; }
     await loadProfile(); renderAccount();
     toast('بياناتك اتحفظت ✅');
+  });
+
+  $('#changePasswordBtn').addEventListener('click', async () => {
+    const pw = $('#newPassword').value;
+    if (!pw || pw.length < 6) { toast('اكتب باسورد جديد 6 حروف على الأقل', 5200); return; }
+    const { error } = await supabaseClient.auth.updateUser({ password: pw });
+    if (error) { toast(error.message, 6200); return; }
+    $('#newPassword').value = '';
+    toast('تمام، الباسورد اتغيّر ✅', 5200);
   });
 
   $('#addressForm').addEventListener('submit', async (e) => {

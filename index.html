@@ -87,6 +87,8 @@
           <label class="field"><span>رقم الموبايل</span><input id="profilePhone" required inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
           <label class="field"><span>الإيميل</span><input id="profileEmail" disabled></label>
           <button class="btn btn-primary" type="submit">حفظ البيانات</button>
+          <label class="field"><span>باسورد جديد (لو عايز تغيّره)</span><input id="newPassword" type="password" autocomplete="new-password" minlength="6"></label>
+          <button class="btn btn-ghost" type="button" id="changePasswordBtn">تغيير الباسورد</button>
           <button class="btn btn-danger-ghost" type="button" id="logoutBtn">تسجيل الخروج</button>
         </form>
 
@@ -241,6 +243,7 @@
         <label class="field"><span>الإيميل</span><input id="loginEmail" type="email" required autocomplete="email"></label>
         <label class="field"><span>كلمة السر</span><input id="loginPassword" type="password" required autocomplete="current-password"></label>
         <button class="btn btn-primary btn-block" type="submit">دخول</button>
+        <button class="btn btn-ghost btn-block" type="button" id="forgotPasswordBtn">نسيت كلمة السر؟</button>
       </form>
       <form id="registerForm" class="auth-form">
         <label class="field"><span>الاسم بالكامل</span><input id="regName" required autocomplete="name"></label>
@@ -263,6 +266,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="menu-data.js"></script>
-  <script src="app.js?v=20270101-1927"></script>
+  <script src="app.js?v=20270101-1934"></script>
 </body>
 </html>
