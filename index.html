@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>شاورما حلب — اطلب أونلاين</title>
+  <meta name="description" content="اطلب من شاورما حلب للمأكولات السورية: شاورما، وجبات عربي، كريبات، فتات ودليفري للمنازل.">
+  <meta name="theme-color" content="#111111">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23111'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%8C%AF%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner" hidden>
+    وضع تجريبي: المنيو والسلة شغالين محليًا، لكن الطلب الحقيقي وتسجيل الدخول محتاجين ربط Supabase في ملف config.js.
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="شاورما حلب">
+      <span class="brand-mark">🌯</span>
+      <span><strong>شاورما حلب</strong><small>للمأكولات السورية</small></span>
+    </a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <button type="button" data-view="menu" class="nav-btn active">المنيو</button>
+      <button type="button" data-view="orders" class="nav-btn" id="ordersNav" hidden>طلباتي</button>
+      <button type="button" data-view="account" class="nav-btn" id="accountNav" hidden>حسابي</button>
+      <button type="button" data-view="admin" class="nav-btn admin-nav" id="adminNav" hidden>لوحة الإدارة <span id="adminNewBadge" class="badge" hidden>0</span></button>
+    </nav>
+    <div class="header-actions">
+      <button type="button" id="authBtn" class="btn btn-ghost">تسجيل الدخول</button>
+      <button type="button" id="cartBtn" class="btn btn-primary cart-btn">السلة <span id="cartCount" class="cart-count">0</span></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- MENU VIEW -->
+    <section id="view-menu" class="view active">
+      <section class="hero" aria-label="شاورما حلب — من قلب حلب">
+        <img src="assets/hero.jpg" alt="من قلب حلب — أصل الطعم السوري" class="hero-img">
+        <div class="hero-under">
+          <span class="pill">توصيل الطلبات للمنازل</span>
+          <p>شاورما ووجبات سورية على أصولها — اختار الفرع، اطلب من المنيو، والدفع عند الاستلام.</p>
+          <a class="btn btn-whatsapp" id="heroWhatsapp" href="#" target="_blank" rel="noopener">واتساب الفروع</a>
+        </div>
+      </section>
+
+      <section class="toolbar card">
+        <label class="field grow">
+          <span>الفرع</span>
+          <select id="branchSelect"></select>
+        </label>
+        <label class="field grow">
+          <span>ابحث في المنيو</span>
+          <input id="searchInput" type="search" placeholder="مثال: شاورما، كريب، فتة…">
+        </label>
+      </section>
+      <p id="branchInfo" class="branch-info"></p>
+
+      <nav id="categoryChips" class="category-chips" aria-label="أقسام المنيو"></nav>
+      <div id="menuContainer"></div>
+      <p id="menuEmpty" class="empty" hidden>مفيش أصناف مطابقة لبحثك.</p>
+
+      <section class="branches card" aria-label="فروعنا">
+        <h2>فروعنا</h2>
+        <div id="branchesList" class="branches-grid"></div>
+      </section>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="view">
+      <div class="section-head">
+        <h2>طلباتي</h2>
+        <button type="button" class="btn btn-ghost" id="refreshOrdersBtn">تحديث</button>
+      </div>
+      <div id="myOrders"></div>
+    </section>
+
+    <!-- ACCOUNT VIEW -->
+    <section id="view-account" class="view">
+      <h2>حسابي</h2>
+      <div class="grid-2">
+        <form id="profileForm" class="card form-card">
+          <h3>بياناتي</h3>
+          <label class="field"><span>الاسم</span><input id="profileName" required autocomplete="name"></label>
+          <label class="field"><span>رقم الموبايل</span><input id="profilePhone" required inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+          <label class="field"><span>الإيميل</span><input id="profileEmail" disabled></label>
+          <button class="btn btn-primary" type="submit">حفظ البيانات</button>
+          <button class="btn btn-danger-ghost" type="button" id="logoutBtn">تسجيل الخروج</button>
+        </form>
+
+        <div class="card form-card">
+          <h3>عناويني المحفوظة</h3>
+          <div id="addressesList"></div>
+          <form id="addressForm" class="address-form">
+            <h4 id="addressFormTitle">إضافة عنوان</h4>
+            <input type="hidden" id="addressId">
+            <div class="grid-2 compact">
+              <label class="field"><span>اسم العنوان</span><input id="addrLabel" value="البيت"></label>
+              <label class="field"><span>المدينة</span><input id="addrCity" placeholder="الإسكندرية"></label>
+              <label class="field"><span>المنطقة</span><input id="addrArea" required></label>
+              <label class="field"><span>الشارع</span><input id="addrStreet" required></label>
+              <label class="field"><span>عمارة</span><input id="addrBuilding"></label>
+              <label class="field"><span>دور</span><input id="addrFloor"></label>
+              <label class="field"><span>شقة</span><input id="addrApartment"></label>
+              <label class="field"><span>رقم موبايل للعنوان</span><input id="addrPhone" inputmode="tel"></label>
+            </div>
+            <label class="field"><span>علامة مميزة</span><input id="addrLandmark"></label>
+            <label class="check"><input type="checkbox" id="addrDefault"> العنوان الافتراضي</label>
+            <div class="row">
+              <button class="btn btn-primary" type="submit">حفظ العنوان</button>
+              <button class="btn btn-ghost" type="button" id="addressResetBtn">عنوان جديد</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="view">
+      <div class="section-head">
+        <h2>لوحة الإدارة</h2>
+        <div class="row">
+          <button type="button" id="soundBtn" class="btn btn-primary">🔔 تفعيل تنبيه الطلبات</button>
+          <button type="button" id="refreshAdminBtn" class="btn btn-ghost">تحديث</button>
+        </div>
+      </div>
+      <p class="hint">سيب اللوحة دي مفتوحة وفعّل التنبيه عشان يسمّع عندك صوت أول ما يوصل طلب جديد. لو قفلتها، الطلبات هتتحفظ وهتشوفها لما تفتح.</p>
+      <div id="adminStats" class="stats-grid"></div>
+
+      <nav class="admin-tabs" aria-label="أقسام الإدارة">
+        <button type="button" data-admin-tab="orders" class="admin-tab active">الطلبات</button>
+        <button type="button" data-admin-tab="customers" class="admin-tab">العملاء</button>
+        <button type="button" data-admin-tab="menu" class="admin-tab">المنيو والأسعار</button>
+        <button type="button" data-admin-tab="settings" class="admin-tab">الإعدادات</button>
+      </nav>
+
+      <div id="admin-tab-orders" class="admin-panel active">
+        <label class="field inline-field"><span>تصفية حسب الحالة</span>
+          <select id="adminStatusFilter">
+            <option value="">كل الحالات</option>
+            <option value="new">جديد</option>
+            <option value="accepted">تم القبول</option>
+            <option value="preparing">بيتحضر</option>
+            <option value="on_the_way">في الطريق</option>
+            <option value="ready">جاهز للاستلام</option>
+            <option value="delivered">تم التوصيل/الاستلام</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </label>
+        <div id="adminOrders"></div>
+      </div>
+
+      <div id="admin-tab-customers" class="admin-panel">
+        <div id="adminCustomers"></div>
+      </div>
+
+      <div id="admin-tab-menu" class="admin-panel">
+        <label class="field"><span>ابحث عن صنف لتعديله</span><input id="adminMenuSearch" type="search" placeholder="اسم الصنف…"></label>
+        <div id="adminMenu"></div>
+        <h3>الإضافات</h3>
+        <div id="adminAddons"></div>
+      </div>
+
+      <div id="admin-tab-settings" class="admin-panel">
+        <form id="settingsForm" class="card form-card narrow">
+          <label class="field"><span>رسوم التوصيل (ج.م)</span><input id="deliveryFeeInput" type="number" min="0" step="0.5" required></label>
+          <label class="check"><input type="checkbox" id="orderingOpenInput"> استقبال الطلبات مفتوح</label>
+          <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
+          <p class="hint">رسوم التوصيل بادئة بصفر لحد ما تعرف قيمتها وتكتبها هنا.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>شاورما حلب — للمأكولات السورية</strong>
+    <span>الدفع عند الاستلام · اسأل عن أجدد العروض</span>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div id="cartOverlay" class="overlay" hidden></div>
+  <aside id="cartDrawer" class="drawer" aria-label="سلة الطلب" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>سلة الطلب</h2>
+      <button type="button" id="closeCartBtn" class="icon-btn" aria-label="إغلاق السلة">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="fulfillment" role="radiogroup" aria-label="طريقة الاستلام">
+      <label><input type="radio" name="fulfillment" value="delivery" checked> دليفري</label>
+      <label><input type="radio" name="fulfillment" value="pickup"> استلام من الفرع</label>
+    </div>
+    <div id="checkoutAddressWrap">
+      <label class="field"><span>عنوان التوصيل</span><select id="checkoutAddress"></select></label>
+      <p class="hint" id="checkoutAddressHint"></p>
+    </div>
+    <label class="field"><span>ملاحظات على الطلب</span><textarea id="orderNotes" rows="2" placeholder="مثال: من غير مخلل، تومية زيادة…"></textarea></label>
+    <div class="totals">
+      <div><span>المجموع</span><strong id="cartSubtotal">0 ج.م</strong></div>
+      <div><span>رسوم التوصيل</span><strong id="cartDeliveryFee">0 ج.م</strong></div>
+      <div class="grand"><span>الإجمالي عند الاستلام</span><strong id="cartTotal">0 ج.م</strong></div>
+    </div>
+    <button type="button" id="placeOrderBtn" class="btn btn-primary btn-block">تأكيد الطلب</button>
+    <a id="whatsappOrderBtn" class="btn btn-whatsapp btn-block" href="#" target="_blank" rel="noopener">إرسال ملخص الطلب واتساب (اختياري)</a>
+    <p class="hint center">زر الواتساب بيجهز رسالة بملخص طلبك وانت اللي تبعتها بنفسك.</p>
+  </aside>
+
+  <!-- ITEM MODAL -->
+  <div id="itemModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-card">
+      <button type="button" class="icon-btn modal-close" data-close-modal="itemModal" aria-label="إغلاق">✕</button>
+      <h3 id="itemModalTitle"></h3>
+      <p id="itemModalDesc" class="muted"></p>
+      <div id="itemVariants"></div>
+      <div id="itemAddons"></div>
+      <label class="field"><span>ملاحظة على الصنف</span><input id="itemNote" placeholder="اختياري"></label>
+      <div class="qty-row">
+        <span>الكمية</span>
+        <div class="qty-control">
+          <button type="button" id="qtyMinus" aria-label="تقليل">−</button>
+          <strong id="qtyValue">1</strong>
+          <button type="button" id="qtyPlus" aria-label="زيادة">+</button>
+        </div>
+      </div>
+      <button type="button" id="addToCartBtn" class="btn btn-primary btn-block">أضف للسلة</button>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <button type="button" class="icon-btn modal-close" data-close-modal="authModal" aria-label="إغلاق">✕</button>
+      <h3 id="authTitle">أهلًا بيك في شاورما حلب</h3>
+      <div class="auth-tabs">
+        <button type="button" data-auth-tab="login" class="auth-tab active">تسجيل الدخول</button>
+        <button type="button" data-auth-tab="register" class="auth-tab">حساب جديد</button>
+      </div>
+      <form id="loginForm" class="auth-form active">
+        <label class="field"><span>الإيميل</span><input id="loginEmail" type="email" required autocomplete="email"></label>
+        <label class="field"><span>كلمة السر</span><input id="loginPassword" type="password" required autocomplete="current-password"></label>
+        <button class="btn btn-primary btn-block" type="submit">دخول</button>
+      </form>
+      <form id="registerForm" class="auth-form">
+        <label class="field"><span>الاسم بالكامل</span><input id="regName" required autocomplete="name"></label>
+        <label class="field"><span>رقم الموبايل</span><input id="regPhone" required inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+        <label class="field"><span>الإيميل</span><input id="regEmail" type="email" required autocomplete="email"></label>
+        <label class="field"><span>كلمة السر</span><input id="regPassword" type="password" required minlength="6" autocomplete="new-password"></label>
+        <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
+        <p class="hint">ممكن يوصلك إيميل تأكيد حسب إعدادات Supabase؛ فعّل الحساب منه وبعدين سجل دخول.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="newOrderAlert" class="new-order-alert" hidden>
+    <strong>🔔 طلب جديد وصل!</strong>
+    <span id="newOrderAlertText"></span>
+    <button type="button" id="dismissAlertBtn" class="btn btn-primary">شوف الطلب</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
