@@ -159,6 +159,7 @@ function renderMenu() {
       <h2>${esc(cat.name)}</h2>
       <div class="menu-grid">${items.map((item) => `
         <article class="menu-card ${item.is_available ? '' : 'unavailable'}">
+          <img class="menu-img" src="assets/menu/${esc(item.category_id)}.jpg" alt="${esc(item.name)}" loading="lazy" onerror="this.src='assets/hero.jpg'">
           <h3>${esc(item.name)}</h3>
           ${item.description ? `<p class="desc">${esc(item.description)}</p>` : '<p class="desc"></p>'}
           <div class="foot">

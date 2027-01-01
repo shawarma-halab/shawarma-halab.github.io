@@ -175,3 +175,21 @@ select.status-select{border:1px solid #e3d5c3;border-radius:9px;padding:.4rem;fo
   .menu-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   main{padding:.7rem}
 }
+
+/* Dark theme + product images */
+:root{--ink:#ffffff;--cream:#050505;--card:#161616;--muted:#d6d3d1;--line:#333333;--shadow:0 10px 30px rgba(0,0,0,.45)}
+body{background:#050505;color:#fff}
+.menu-card,.card,.order-card,.admin-menu-row,.customer-row,.branch-card{background:#161616;color:#fff;border-color:#333}
+.menu-img{width:100%;height:190px;object-fit:cover;border-radius:12px;display:block;background:#000}
+.chip,.admin-tab,.auth-tab{background:#1c1c1c;color:#fff;border-color:#3f3f46}
+.chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.category-chips{background:linear-gradient(#050505 82%,transparent)}
+.field input,.field select,.field textarea{background:#1c1c1c;color:#fff;border-color:#3f3f46;color-scheme:dark}
+.drawer,.modal-card{background:#111111;color:#fff}
+.icon-btn{background:#262626;color:#fff}
+.btn-ghost{border-color:#525252;color:#fff}
+.option-list label{border-color:#3f3f46}
+.option-list label:has(input:checked){background:#3a220f;border-color:var(--orange)}
+.order-card.new-order{background:#2a1a0c}
+.address-item{border-color:#333!important}
+a{color:var(--orange)}
